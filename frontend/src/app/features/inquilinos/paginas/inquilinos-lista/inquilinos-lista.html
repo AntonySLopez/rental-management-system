@@ -1,0 +1,92 @@
+<section class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900">Inquilinos</h1>
+      <p class="text-sm text-gray-500">Gestión y directorio de inquilinos registrados.</p>
+    </div>
+
+    <button mat-flat-button color="primary" type="button" (click)="abrirModalRegistro()">
+      <mat-icon>person_add</mat-icon>
+      <span>Nuevo Inquilino</span>
+    </button>
+  </header>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando inquilinos..." />
+    }
+
+    @case ('vacio') {
+      <app-estado-vacio
+        icono="group_off"
+        titulo="No hay inquilinos registrados"
+        mensaje="Registra tu primer inquilino para empezar a gestionar contratos."
+        textoBoton="Registrar Inquilino"
+        iconoBoton="person_add"
+        (accion)="abrirModalRegistro()"
+      />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-8 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-4 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarInquilinos()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      <app-tabla-paginada
+        [total]="total()"
+        [pagina]="pagina()"
+        [limite]="limite()"
+        (cambioPagina)="cambiarPagina($event)"
+      >
+        <table mat-table [dataSource]="inquilinos()" class="w-full">
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let item" class="font-medium text-gray-900">
+              {{ item.nombre }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="documento">
+            <th mat-header-cell *matHeaderCellDef>Documento</th>
+            <td mat-cell *matCellDef="let item">{{ item.documento }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="telefono">
+            <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+            <td mat-cell *matCellDef="let item">{{ item.telefono ?? '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let item">{{ item.estado }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+            <td mat-cell *matCellDef="let item" class="text-right">
+              <button
+                mat-button
+                color="primary"
+                type="button"
+                (click)="verDetalleInquilino(item.id)"
+              >
+                <mat-icon>visibility</mat-icon>
+                <span>Ver detalle</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnasVisibles"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnasVisibles"></tr>
+        </table>
+      </app-tabla-paginada>
+    }
+  }
+</section>

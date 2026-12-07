@@ -1,0 +1,82 @@
+<h2 mat-dialog-title>
+  {{ esEdicion ? 'Editar Inquilino' : 'Registrar Nuevo Inquilino' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="flex flex-col gap-3 pt-2">
+    @if (mensajeError()) {
+      <div class="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <mat-icon class="!text-base !h-4 !w-4">error_outline</mat-icon>
+        <span>{{ mensajeError() }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Documento (DNI)</mat-label>
+      <input
+        matInput
+        formControlName="documento"
+        maxlength="8"
+        placeholder="Ej. 12345678"
+      />
+      @if (form.controls.documento.hasError('required')) {
+        <mat-error>El documento es obligatorio.</mat-error>
+      } @else if (form.controls.documento.hasError('pattern')) {
+        <mat-error>Debe tener exactamente 8 dígitos numéricos.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nombre completo</mat-label>
+      <input
+        matInput
+        formControlName="nombre"
+        maxlength="200"
+        placeholder="Ej. Juan Pérez"
+      />
+      @if (form.controls.nombre.hasError('required') || form.controls.nombre.hasError('soloEspacios')) {
+        <mat-error>El nombre es obligatorio.</mat-error>
+      } @else if (form.controls.nombre.hasError('maxlength')) {
+        <mat-error>Máximo 200 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Teléfono (opcional)</mat-label>
+      <input
+        matInput
+        formControlName="telefono"
+        maxlength="9"
+        placeholder="Ej. 987654321"
+      />
+      @if (form.controls.telefono.hasError('pattern')) {
+        <mat-error>Debe tener exactamente 9 dígitos numéricos.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Correo electrónico (opcional)</mat-label>
+      <input
+        matInput
+        type="email"
+        formControlName="email"
+        maxlength="100"
+        placeholder="Ej. correo@dominio.com"
+      />
+      @if (form.controls.email.hasError('email')) {
+        <mat-error>Ingresa un formato de correo válido.</mat-error>
+      } @else if (form.controls.email.hasError('maxlength')) {
+        <mat-error>Máximo 100 caracteres.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancelar()" [disabled]="enviando()">
+      Cancelar
+    </button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando...' : (esEdicion ? 'Guardar cambios' : 'Registrar') }}
+    </button>
+  </mat-dialog-actions>
+</form>
