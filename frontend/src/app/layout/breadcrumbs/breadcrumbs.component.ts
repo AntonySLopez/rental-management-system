@@ -43,7 +43,7 @@ export class BreadcrumbsComponent {
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
       startWith(null),
-      map(() => this.construirBreadcrumbs(this.activatedRoute.root))
+      map(() => this.construirBreadcrumbs(this.router.routerState.root))
     ),
     { initialValue: [] as BreadcrumbItem[] }
   );
@@ -54,6 +54,10 @@ export class BreadcrumbsComponent {
     resultado: BreadcrumbItem[] = []
   ): BreadcrumbItem[] {
     for (const child of route.children) {
+      if (!child.snapshot) {
+        continue;
+      }
+
       const segmento = child.snapshot.url.map((s) => s.path).join('/');
       const siguienteUrl = segmento ? `${urlAcumulada}/${segmento}` : urlAcumulada;
       const etiqueta = child.snapshot.data['breadcrumb'] as string | undefined;
