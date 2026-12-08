@@ -53,16 +53,25 @@ Fase 2: Primer Vertical Slice (Módulo Inquilinos — Casos #1 a #4)
   └─ Modelos B7 ──► InquilinosService ──► Lista P1 ──► Modal D1 ──► Detalle P2.
        │
        ▼
-Fase 3: Expansión de Dominio (Locales y Contratos)
-  ├─ 3.1 Módulo Locales (Casos #5 a #8): Modelos ──► Servicio ──► P3 ──► D2 ──► P4.
-  └─ 3.2 Módulo Contratos (Casos #9 a #24): P5, P6 y Hub Central P7 (Resumen, Garantía, Cuotas, Luz).
+Fase 3: Segundo Vertical Slice (Módulo Locales — Casos #5 a #8)
+  └─ Modelos B7 ──► LocalesService ──► Lista P3 ──► Modal D2 ──► Detalle P4.
        │
        ▼
-Fase 4: Dashboard Ejecutivo (P8 — Caso #25)
+Fase 4: Módulo Contratos — Núcleo Base (Casos #9 a #14)
+  └─ Modelos B7 ──► ContratosService ──► Lista P5 ──► Crear P6 ──► Hub P7 (Resumen) + Modales D3, D4, D5.
+       │
+       ▼
+Fase 5: Módulo Contratos — Submódulos del Hub P7 (Casos #15 a #24)
+  ├─ 5.1 Garantía (Casos #15 a #17): garantia-tab + Modal D6.
+  ├─ 5.2 Cuotas de Alquiler (Casos #18 a #20): cuotas-tab + Modales D7, D8.
+  └─ 5.3 Consumos de Luz (Casos #21 a #24): consumos-tab + Modales D9, D10, D11.
+       │
+       ▼
+Fase 6: Dashboard Ejecutivo (P8 — Caso #25)
   └─ Métricas consolidadas, contadores de negocio y accesos directos.
        │
        ▼
-Fase 5: Seguridad e Infraestructura Transversal (Caso #26)
+Fase 7: Seguridad e Infraestructura Transversal (Caso #26)
   └─ Login P0, AuthService, AuthState, Interceptores (Auth/Error) y Guards (Auth/NoAuth).
 ```
 
@@ -187,88 +196,152 @@ export const INQUILINOS_ROUTES: Routes = [
 
 ---
 
-### Fase 3: Expansión de Dominio (Locales y Contratos)
+### Fase 3: Segundo Vertical Slice — Módulo Locales (Casos #5 — #8)
+**Objetivo:** Replicar de forma limpia y controlada el patrón validado en la Fase 2 para el dominio de Locales, manteniendo fidelidad estricta a **B 7**, **F 8** y **F 9**.
 
-#### 3.1 Módulo Locales (Casos #5 — #8)
-Replicación limpia del patrón validado en la Fase 2:
-1. **Modelos (`locales.models.ts`):** `NuevoLocalDto` (EP#5), `NuevoLocalResponse`, `ListarLocalesDto` (EP#6), `LocalItem`, `ListarLocalesResponse`, `DetalleLocalResponse` (EP#7), `ActualizarLocalDto` (EP#8).
-2. **Servicio (`locales.service.ts`):**
-   * `registrar(dto)` $\longrightarrow$ `POST /locales/register` (EP#5).
-   * `listar(page, limit)` $\longrightarrow$ `GET /locales` (EP#6).
-   * `obtenerPorId(id)` $\longrightarrow$ `GET /locales/:id` (EP#7).
-   * `actualizar(id, dto)` $\longrightarrow$ `PATCH /locales/:id` (EP#8).
-3. **Vistas:**
-   * Lista `P3` con `P3A` (abrir D2), `P3B` (listar), `P3C` (paginar), `P3D` (ver P4).
-   * Modal `D2` con `D2A` (registrar local), `D2B` (cancelar), `D2C` (actualizar local).
-   * Detalle `P4` con `P4A` (cargar detalle), `P4B` (abrir edición D2).
-4. **Rutas:** `locales.routes.ts` (`''` para P3 y `':id'` para P4).
+#### Paso 3.1 — Modelos (`src/app/features/locales/modelos/locales.models.ts`)
+Transcribir las interfaces exactas de **B 7**:
+* `NuevoLocalDto` (EP#5): `nombre` (no vacío ni solo espacios, máx. 100), `descripcion?` (máx. 255), `area` (mayor que 0, máx. 2 decimales, máx. 1000).
+* `NuevoLocalResponse` (EP#5): `{ id: string }`.
+* `ListarLocalesDto` (EP#6): `page?`, `limit?`.
+* `LocalItem` (EP#6): `id`, `nombre`, `area`, `estado`.
+* `ListarLocalesResponse` (EP#6): `RespuestaPaginada<LocalItem>` (`data`, `total`, `page`, `limit`).
+* `DetalleLocalDto` (EP#7): `id`.
+* `DetalleLocalResponse` (EP#7): `id`, `nombre`, `descripcion`, `area`, `estado`.
+* `ActualizarLocalDto` (EP#8): `nombre` (no vacío, máx. 100), `descripcion?` (máx. 255), `area?` (mayor que 0, máx. 2 decimales, máx. 1000).
+* `ActualizarLocalResponse` (EP#8): `{ id: string }`.
 
----
+#### Paso 3.2 — Servicio HTTP (`src/app/features/locales/servicios/locales.service.ts`)
+Implementar los 4 métodos estrictamente tipados contra `API_ENDPOINTS.locales`:
+* `listar(page = 1, limit = 10): Observable<ListarLocalesResponse>` $\longrightarrow$ `GET /locales?page=&limit=` (EP#6).
+* `obtenerPorId(id: number | string): Observable<DetalleLocalResponse>` $\longrightarrow$ `GET /locales/:id` (EP#7).
+* `registrar(dto: NuevoLocalDto): Observable<NuevoLocalResponse>` $\longrightarrow$ `POST /locales/register` (EP#5).
+* `actualizar(id: number | string, dto: ActualizarLocalDto): Observable<ActualizarLocalResponse>` $\longrightarrow$ `PATCH /locales/:id` (EP#8).
 
-#### 3.2 Módulo Contratos (Casos #9 — #24)
-Es el núcleo del sistema. Dado que agrupa Contratos, Garantías, Alquiler (Cuotas) y Consumos de Luz, se implementa mediante un **Hub Central con Pestañas** dentro de `features/contratos/`.
+#### Paso 3.3 — Pantalla Lista `P3` (`src/app/features/locales/paginas/locales-lista/`)
+* **Lógica F8:**
+  * `P3B.cargarLocales(page = 1, limit = 10)`: actualiza `estado.set('cargando')`. Si `total === 0` pasa a `vacio`; si `total > 0` almacena en `locales.set(res.data)` y pasa a `con-datos`. En error, pasa a `error`.
+  * `P3C.cambiarPagina(evento)`: re-invoca `P3B`.
+  * `P3A.abrirModalRegistro()`: abre `D2`. Al recibir `{ id }`, ejecuta `router.navigate(['/locales', id])` para llevar al usuario a la ficha del nuevo local.
+  * `P3D.verDetalleLocal(id)`: ejecuta `router.navigate(['/locales', id])`.
+* **Template HTML:** Integra `tabla-paginada`, `cargando-spinner` y `estado-vacio`.
 
-```text
-/features/contratos/
-├── paginas/
-│   ├── contratos-lista/            # P5: Casos #9 y #10
-│   ├── contrato-crear/             # P6: Caso #9
-│   └── contrato-detalle/           # P7: Hub Central (Casos #11 a #24)
-├── componentes/                    # Componentes Dumb incrustados en las pestañas de P7
-│   ├── resumen-tab/                # Resumen de contrato, balance de deuda y acciones
-│   ├── garantia-tab/               # Balance (EP#15) y tabla de movimientos (EP#16)
-│   ├── cuotas-tab/                 # Cronograma de cuotas (EP#18)
-│   └── consumos-tab/               # Tabla de lecturas de luz (EP#22)
-├── dialogos/                       # Modales contextuales D3 a D11
-│   ├── editar-contrato-dialog/     # D3 (EP#12)
-│   ├── renovar-contrato-dialog/    # D4 (EP#14)
-│   ├── movimiento-garantia-dialog/ # D6 (EP#17)
-│   ├── detalle-pago-cuota-dialog/  # D7 (EP#19)
-│   ├── registrar-pago-cuota-dialog/# D8 (EP#20)
-│   ├── registrar-consumo-dialog/   # D9 (EP#21)
-│   ├── detalle-consumo-dialog/     # D10 (EP#23)
-│   └── registrar-pago-consumo-dialog/ # D11 (EP#24)
-├── servicios/
-│   └── contratos.service.ts        # Métodos para Contratos, Garantías, Cuotas y Luz
-├── modelos/
-│   └── contratos.models.ts         # Contratos y DTOs exactos de B7 (EP#9 a EP#24)
-└── contratos.routes.ts
+#### Paso 3.4 — Modal Formulario `D2` (`src/app/features/locales/dialogos/formulario-local-dialog/`)
+* **Lógica F8:**
+  * Componente `MatDialog` reusable para **Creación** y **Edición**.
+  * Recibe `data: { local?: DetalleLocalResponse }` vía `MAT_DIALOG_DATA`.
+  * `FormGroup` tipado con validaciones de B7:
+    * `nombre`: requerido, máx. 100 caracteres, no solo espacios.
+    * `area`: requerido, numérico mayor que 0, máx. 1000, máx. 2 decimales.
+    * `descripcion`: opcional, máx. 255 caracteres.
+  * `D2A.registrarLocal()`: valida form $\rightarrow$ `POST /locales/register` (EP#5) $\rightarrow$ éxito: `dialogRef.close({ id })`.
+  * `D2C.actualizarLocal(id)`: valida form $\rightarrow$ `PATCH /locales/:id` (EP#8) $\rightarrow$ éxito: `dialogRef.close({ id, actualizado: true })`.
+  * `D2B.cancelar()`: `dialogRef.close()`.
+
+#### Paso 3.5 — Pantalla Detalle `P4` (`src/app/features/locales/paginas/locales-detalle/`)
+* **Lógica F8:**
+  * Captura parámetro `:id` de la ruta activa mediante `input.required<string>()`.
+  * `P4A.cargarLocal(id)`: consume `GET /locales/:id` (EP#7) con los estados de vista (`cargando`, `con-datos`, `error`).
+  * `P4B.abrirModalEdicion()`: abre `D2` precargado con los datos del local. Al resolver éxito, actualiza el estado local o re-ejecuta `P4A`.
+
+#### Paso 3.6 — Enrutamiento del Feature (`locales.routes.ts` y `app.routes.ts`)
+```ts
+export const LOCALES_ROUTES: Routes = [
+  { path: '', component: LocalesLista },                                    // P3
+  { path: ':id', component: LocalesDetalle, data: { breadcrumb: 'Detalle' } } // P4
+];
 ```
-
-##### Implementación de Pantallas y Flujos en Contratos:
-1. **Creación de Contrato (`P6` — Caso #9):**
-   * `P6A.cargarSelectores()`: Realiza en paralelo (`forkJoin`) `GET /inquilinos` (EP#2) y `GET /locales` (EP#6) para llenar los `<mat-select>` de selección.
-   * `P6B.crearContrato()`: Valida `NuevoContratoDto` (precio, garantía, lectura luz, método de pago) $\rightarrow$ `POST /contratos` (EP#9) $\rightarrow$ éxito: navega a `/contratos/:id` (`P7`).
-2. **Lista de Contratos (`P5` — Caso #10):**
-   * `P5B.cargarContratos(page, limit)` $\rightarrow$ `GET /contratos` (EP#10).
-   * `P5A.irACrearContrato()` $\rightarrow$ navega a `/contratos/crear` (`P6`).
-   * `P5D.verDetalleContrato(id)` $\rightarrow$ navega a `/contratos/:id` (`P7`).
-3. **Hub Central de Detalle (`P7` — Casos #11 a #24):**
-   * `P7A.cargarContrato(id)`: Consume `GET /contratos/:id` (EP#11). Carga inquilino, local, estado y el objeto `deuda: DeudaResumen` (`total_cuotas_adeudadas`, `total_consumos_pendientes`, `total_deuda`).
-   * **Pestaña 1: Resumen del Contrato:**
-     * Visualización de balance de deuda y ficha técnica.
-     * `P7B.abrirModalEdicion()`: abre `D3` (local y observaciones $\rightarrow$ `PATCH /contratos/:id`, EP#12).
-     * `P7C.solicitarCerrarContrato()`: abre `D5` (`confirm-dialog`) $\rightarrow$ `D5A.confirmarCierre()` $\rightarrow$ `PATCH /contratos/:id/cerrar` (EP#13).
-     * `P7D.abrirModalRenovacion()`: abre `D4` $\rightarrow$ `D4A.renovarContrato()` $\rightarrow$ `PATCH /contratos/:id/renovar` (EP#14).
-   * **Pestaña 2: Garantía:**
-     * `P7E.cargarGarantia(contrato_id)` $\rightarrow$ `GET /garantias/:contrato_id` (EP#15).
-     * `P7F.cargarMovimientos(contrato_id, page, limit)` $\rightarrow$ `GET /garantias/:contrato_id/movimientos` (EP#16).
-     * `P7H.abrirModalMovimiento()`: abre `D6` $\rightarrow$ `D6A.registrarMovimiento()` $\rightarrow$ `POST /garantias/:contrato_id/movimientos/registrar` (EP#17).
-   * **Pestaña 3: Cuotas de Alquiler:**
-     * `P7I.cargarCuotas(contrato_id)` $\rightarrow$ `GET /alquiler/:contrato_id/cuotas` (EP#18).
-     * `P7J.verDetallePago(cuota_id)`: abre `D7` $\rightarrow$ `D7A.cargarPago()` $\rightarrow$ `GET /alquiler/:contrato_id/cuotas/:id` (EP#19).
-     * `P7K.abrirModalPagoCuota(cuota)`: abre `D8` precargado con el monto $\rightarrow$ `D8A.registrarPago()` $\rightarrow$ `POST /alquiler/:contrato_id/cuotas/:id/pagos` (EP#20).
-     * *Regla de negocio reactiva:* Al pagar cuota exitosamente en `D8`, se refresca la lista de cuotas y se invoca `P7A.cargarContrato(id)` para recalcular el balance de deuda.
-   * **Pestaña 4: Consumos de Luz:**
-     * `P7M.cargarConsumos(contrato_id)` $\rightarrow$ `GET /consumo/:contrato_id/` (EP#22).
-     * `P7L.abrirModalRegistroConsumo()`: abre `D9` $\rightarrow$ `D9A.registrarConsumo()` $\rightarrow$ `POST /consumo/:contrato_id/registrar` (EP#21).
-     * `P7N.verDetalleConsumo(consumo_id)`: abre `D10` $\rightarrow$ `D10A.cargarDetalle()` $\rightarrow$ `GET /consumo/:contrato_id/detalle/:id` (EP#23).
-     * `P7O.abrirModalPagoConsumo(consumo)`: abre `D11` precargado con el monto $\rightarrow$ `D11A.registrarPago()` $\rightarrow$ `POST /consumo/:contrato_id/pagar/:id` (EP#24).
-     * *Regla de negocio reactiva:* Al registrar o pagar consumo en `D9`/`D11`, se invoca `P7A.cargarContrato(id)` para recalcular la deuda total.
+* Habilitar la ruta lazy `{ path: 'locales', ... }` en `src/app/app.routes.ts`.
 
 ---
 
-### Fase 4: Dashboard Ejecutivo (`P8` — Caso #25)
+### Fase 4: Módulo Contratos — Núcleo Base (Casos #9 — #14)
+**Objetivo:** Construir la estructura base del módulo Contratos (`P5`, `P6`, cabecera/resumen de `P7` y modales `D3`, `D4`, `D5`), dejando operativo el ciclo de vida completo del contrato antes de agregar sus pestañas operativas.
+
+#### Paso 4.1 — Modelos Base de Contratos (`src/app/features/contratos/modelos/contratos.models.ts`)
+Transcribir las interfaces exactas de **B 7** (`EP#9` a `EP#14`):
+* `NuevoContratoDto` y `NuevoContratoResponse` (EP#9): `inquilino_id`, `local_id`, `precio_mensual`, `garantia`, `lectura_inicial_luz`, `fecha_inicio`, `duracion_meses`, `observaciones?`, `metodo_pago`, `referencia?`.
+* `ListarContratosDto`, `ContratoItem` y `ListarContratosResponse` (EP#10).
+* `DetalleContratoDto`, `InquilinoResumen`, `LocalResumen`, `DeudaResumen` y `DetalleContratoResponse` (EP#11).
+* `ActualizarContratoDto` y `ActualizarContratoResponse` (EP#12).
+* `CerrarContratoDto` y `CerrarContratoResponse` (EP#13).
+* `RenovarContratoDto` y `RenovarContratoResponse` (EP#14).
+
+#### Paso 4.2 — Servicio HTTP Base (`src/app/features/contratos/servicios/contratos.service.ts`)
+Implementar los métodos de contrato contra `API_ENDPOINTS.contratos` (alineando rutas con B7):
+* `crear(dto: NuevoContratoDto): Observable<NuevoContratoResponse>` $\longrightarrow$ `POST /contratos` (EP#9).
+* `listar(page = 1, limit = 10): Observable<ListarContratosResponse>` $\longrightarrow$ `GET /contratos?page=&limit=` (EP#10).
+* `obtenerPorId(id: number | string): Observable<DetalleContratoResponse>` $\longrightarrow$ `GET /contratos/:id` (EP#11).
+* `actualizar(id: number | string, dto: ActualizarContratoDto): Observable<ActualizarContratoResponse>` $\longrightarrow$ `PATCH /contratos/:id` (EP#12).
+* `cerrar(id: number | string): Observable<CerrarContratoResponse>` $\longrightarrow$ `PATCH /contratos/:id/cerrar` (EP#13).
+* `renovar(id: number | string, dto: RenovarContratoDto): Observable<RenovarContratoResponse>` $\longrightarrow$ `PATCH /contratos/:id/renovar` (EP#14).
+
+#### Paso 4.3 — Pantalla Lista `P5` y Pantalla Creación `P6`
+* **Lista `P5` (`src/app/features/contratos/paginas/contratos-lista/`):**
+  * `P5B.cargarContratos(page = 1, limit = 10)` $\longrightarrow$ `GET /contratos` (EP#10) con los 4 estados de vista.
+  * `P5C.cambiarPagina(evento)` $\longrightarrow$ re-invoca `P5B`.
+  * `P5A.irACrearContrato()` $\longrightarrow$ `router.navigate(['/contratos/crear'])` (`P6`).
+  * `P5D.verDetalleContrato(id)` $\longrightarrow$ `router.navigate(['/contratos', id])` (`P7`).
+* **Creación `P6` (`src/app/features/contratos/paginas/contrato-crear/`):**
+  * `P6A.cargarSelectores()`: realiza en paralelo (`forkJoin`) `InquilinosService.listar()` (EP#2) y `LocalesService.listar()` (EP#6) para llenar los `<mat-select>`.
+  * `P6B.crearContrato()`: valida `FormGroup` con reglas B7 $\rightarrow$ `POST /contratos` (EP#9) $\rightarrow$ éxito: navega a `/contratos/:id` (`P7`).
+
+#### Paso 4.4 — Hub Central `P7` y Pestaña Resumen (`src/app/features/contratos/paginas/contrato-detalle/`)
+* `P7A.cargarContrato(id)`: consume `GET /contratos/:id` (EP#11). Renderiza cabecera, resumen de deuda (`DeudaResumen`) y contenedor de pestañas (`MatTabGroup`).
+* **Componente Dumb `componentes/resumen-tab/`:** muestra ficha técnica, balance de deuda y emite eventos al padre `P7` para editar (`P7B`), cerrar (`P7C`) y renovar (`P7D`).
+* `P7B.abrirModalEdicion()`: abre `D3` $\rightarrow$ al confirmar éxito, re-invoca `P7A.cargarContrato(id)`.
+* `P7C.solicitarCerrarContrato()`: abre `D5` (`confirm-dialog` de `shared/`) $\rightarrow$ `D5A.confirmarCierre()` $\rightarrow$ `PATCH /contratos/:id/cerrar` (EP#13) $\rightarrow$ actualiza estado local a `cerrado` y deshabilita acciones de cobro y renovación.
+* `P7D.abrirModalRenovacion()`: abre `D4` $\rightarrow$ al confirmar éxito, re-invoca `P7A.cargarContrato(id)`.
+
+#### Paso 4.5 — Modales de Gestión de Contrato (`src/app/features/contratos/dialogos/`)
+* **`editar-contrato-dialog/` (`D3`):** `D3A.cargarLocalesLibres()` (EP#6), `D3B.actualizarContrato(id)` (EP#12), `D3C.cancelar()`.
+* **`renovar-contrato-dialog/` (`D4`):** `D4A.renovarContrato(id)` (EP#14), `D4B.cancelar()`.
+* **`D5` Confirmar Cierre:** reutiliza `ConfirmDialogComponent` de `shared/componentes/confirm-dialog/` (`D5A.confirmarCierre()`, `D5B.cancelar()`).
+
+#### Paso 4.6 — Enrutamiento del Feature (`contratos.routes.ts` y `app.routes.ts`)
+```ts
+export const CONTRATOS_ROUTES: Routes = [
+  { path: '', component: ContratosLista },                                       // P5
+  { path: 'crear', component: ContratoCrear, data: { breadcrumb: 'Nuevo' } },    // P6
+  { path: ':id', component: ContratoDetalle, data: { breadcrumb: 'Detalle' } }   // P7
+];
+```
+* Habilitar la ruta lazy `{ path: 'contratos', ... }` en `src/app/app.routes.ts`.
+
+---
+
+### Fase 5: Módulo Contratos — Submódulos Operativos del Hub `P7` (Casos #15 — #24)
+**Objetivo:** Implementar de forma incremental las 3 pestañas operativas dentro de `features/contratos/`, aplicando en cada subfase el ciclo: **Modelos B7 $\rightarrow$ Servicio HTTP $\rightarrow$ Componente Dumb de Pestaña (`componentes/`) $\rightarrow$ Modales Smart (`dialogos/`) $\rightarrow$ Integración en `P7`**.
+
+#### 5.1 Submódulo Garantía (Casos #15 — #17)
+1. **Modelos B7:** `DetalleGarantiaDto`, `DetalleGarantiaResponse` (EP#15), `ListarMovimientosGarantiaDto`, `MovimientoGarantiaItem`, `ListarMovimientosGarantiaResponse` (EP#16), `NuevoMovimientoGarantiaDto`, `NuevoMovimientoGarantiaResponse` (EP#17).
+2. **Servicio:** agregar métodos de garantía (`obtenerGarantia`, `listarMovimientos`, `registrarMovimiento`) en `contratos.service.ts` o en un servicio dedicado `garantias.service.ts`.
+3. **Pestaña Dumb (`componentes/garantia-tab/`):** muestra tarjeta de balance (`monto`, `saldo`, `estado`) y tabla paginada de movimientos.
+4. **Modal Smart `D6` (`dialogos/movimiento-garantia-dialog/`):** `D6A.registrarMovimiento(contrato_id)` $\longrightarrow$ `POST /garantias/:contrato_id/movimientos/registrar` (EP#17), `D6B.cancelar()`.
+5. **Integración en `P7`:** `P7E.cargarGarantia()`, `P7F.cargarMovimientos()`, `P7G.cambiarPaginaMovimientos()`, `P7H.abrirModalMovimiento()` (al cerrar con éxito `D6`, refresca `P7E` y `P7F`).
+
+#### 5.2 Submódulo Cuotas de Alquiler (Casos #18 — #20)
+1. **Modelos B7:** `ListarCuotasDto`, `CuotaItem`, `ListarCuotasResponse` (EP#18), `DetalleCuotaDto`, `PagoAlquilerResponse` (EP#19), `NuevoPagoAlquilerDto`, `NuevoPagoAlquilerResponse` (EP#20).
+2. **Servicio:** métodos para `GET /alquiler/:contrato_id/cuotas`, `GET /alquiler/:contrato_id/cuotas/:id` y `POST /alquiler/:contrato_id/cuotas/:id/pagos`.
+3. **Pestaña Dumb (`componentes/cuotas-tab/`):** cronograma de cuotas con acción para ver comprobante o registrar pago.
+4. **Modales Smart (`dialogos/`):**
+   * `D7` (`detalle-pago-cuota-dialog/`): `D7A.cargarPago(contrato_id, cuota_id)` (EP#19), `D7B.cerrar()`.
+   * `D8` (`registrar-pago-cuota-dialog/`): precargado con el monto exacto de la cuota; `D8A.registrarPago(contrato_id, cuota_id)` (EP#20), `D8B.cancelar()`.
+5. **Integración en `P7`:** `P7I.cargarCuotas()`, `P7J.verDetallePago()`, `P7K.abrirModalPagoCuota()`. *Regla reactiva:* al confirmar pago en `D8`, actualiza la cuota y re-invoca `P7A.cargarContrato(contrato_id)` para recalcular la deuda.
+
+#### 5.3 Submódulo Consumos de Luz (Casos #21 — #24)
+1. **Modelos B7:** `NuevoConsumoDto`, `NuevoConsumoResponse` (EP#21), `ListarConsumosDto`, `ConsumoItem`, `ListarConsumosResponse` (EP#22), `DetalleConsumoDto`, `PagoConsumoItem`, `DetalleConsumoResponse` (EP#23), `NuevoPagoConsumoDto`, `NuevoPagoConsumoResponse` (EP#24).
+2. **Servicio:** métodos para `POST /consumo/:contrato_id/registrar`, `GET /consumo/:contrato_id/`, `GET /consumo/:contrato_id/detalle/:id` y `POST /consumo/:contrato_id/pagar/:id`.
+3. **Pestaña Dumb (`componentes/consumos-tab/`):** tabla de lecturas y consumos con acciones de registro, detalle y pago.
+4. **Modales Smart (`dialogos/`):**
+   * `D9` (`registrar-consumo-dialog/`): `D9A.registrarConsumo(contrato_id)` (EP#21), `D9B.cancelar()`.
+   * `D10` (`detalle-consumo-dialog/`): `D10A.cargarDetalle(contrato_id, consumo_id)` (EP#23), `D10B.cerrar()`.
+   * `D11` (`registrar-pago-consumo-dialog/`): precargado con el monto exacto del consumo; `D11A.registrarPago(contrato_id, consumo_id)` (EP#24), `D11B.cancelar()`.
+5. **Integración en `P7`:** `P7L.abrirModalRegistroConsumo()`, `P7M.cargarConsumos()`, `P7N.verDetalleConsumo()`, `P7O.abrirModalPagoConsumo()`. *Regla reactiva:* al registrar (`D9`) o pagar (`D11`), refresca `P7M` y re-invoca `P7A.cargarContrato(contrato_id)` para recalcular la deuda.
+
+---
+
+### Fase 6: Dashboard Ejecutivo (`P8` — Caso #25)
 **Objetivo:** Construir la vista de aterrizaje gerencial con métricas y accesos rápidos.
 
 1. **Lógica de la Pantalla `P8` (`src/app/features/dashboard/paginas/dashboard/`):**
@@ -284,7 +357,7 @@ Es el núcleo del sistema. Dado que agrupa Contratos, Garantías, Alquiler (Cuot
 
 ---
 
-### Fase 5: Seguridad e Infraestructura Transversal (Caso #26)
+### Fase 7: Seguridad e Infraestructura Transversal (Caso #26)
 **Objetivo:** Asegurar el acceso y las peticiones HTTP del sistema cuando el backend habilite autenticación.
 
 1. **Pantalla de Inicio de Sesión `P0` (`features/auth/paginas/login/`):**
