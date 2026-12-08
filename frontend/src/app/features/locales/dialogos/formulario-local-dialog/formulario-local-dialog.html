@@ -1,0 +1,72 @@
+<h2 mat-dialog-title>
+  {{ esEdicion ? 'Editar Local' : 'Registrar Nuevo Local' }}
+</h2>
+
+<form [formGroup]="form" (ngSubmit)="guardar()">
+  <mat-dialog-content class="flex flex-col gap-3 pt-2">
+    @if (mensajeError()) {
+      <div class="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <mat-icon class="!text-base !h-4 !w-4">error_outline</mat-icon>
+        <span>{{ mensajeError() }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nombre del local</mat-label>
+      <input
+        matInput
+        formControlName="nombre"
+        maxlength="100"
+        placeholder="Ej. Local 101"
+      />
+      @if (form.controls.nombre.hasError('required') || form.controls.nombre.hasError('soloEspacios')) {
+        <mat-error>El nombre es obligatorio.</mat-error>
+      } @else if (form.controls.nombre.hasError('maxlength')) {
+        <mat-error>Máximo 100 caracteres.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Área (m²)</mat-label>
+      <input
+        matInput
+        type="number"
+        step="0.01"
+        formControlName="area"
+        placeholder="Ej. 45.50"
+      />
+      @if (form.controls.area.hasError('required')) {
+        <mat-error>El área es obligatoria.</mat-error>
+      } @else if (form.controls.area.hasError('min')) {
+        <mat-error>Debe ser mayor que 0.</mat-error>
+      } @else if (form.controls.area.hasError('max')) {
+        <mat-error>Máximo 1000 m².</mat-error>
+      } @else if (form.controls.area.hasError('pattern')) {
+        <mat-error>Ingresa un número válido con máximo 2 decimales.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Descripción (opcional)</mat-label>
+      <textarea
+        matInput
+        rows="3"
+        formControlName="descripcion"
+        maxlength="255"
+        placeholder="Ej. Primer piso con vista a la avenida"
+      ></textarea>
+      @if (form.controls.descripcion.hasError('maxlength')) {
+        <mat-error>Máximo 255 caracteres.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancelar()" [disabled]="enviando()">
+      Cancelar
+    </button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Guardando...' : (esEdicion ? 'Guardar cambios' : 'Registrar') }}
+    </button>
+  </mat-dialog-actions>
+</form>

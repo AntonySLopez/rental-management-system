@@ -1,0 +1,87 @@
+<section class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900">Locales</h1>
+      <p class="text-sm text-gray-500">Gestión y directorio de locales registrados.</p>
+    </div>
+
+    <button mat-flat-button color="primary" type="button" (click)="abrirModalRegistro()">
+      <mat-icon>add_business</mat-icon>
+      <span>Nuevo Local</span>
+    </button>
+  </header>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando locales..." />
+    }
+
+    @case ('vacio') {
+      <app-estado-vacio
+        icono="store_mall_directory"
+        titulo="No hay locales registrados"
+        mensaje="Registra tu primer local para empezar a gestionar contratos."
+        textoBoton="Registrar Local"
+        iconoBoton="add_business"
+        (accion)="abrirModalRegistro()"
+      />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-8 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-4 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarLocales()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      <app-tabla-paginada
+        [total]="total()"
+        [pagina]="pagina()"
+        [limite]="limite()"
+        (cambioPagina)="cambiarPagina($event)"
+      >
+        <table mat-table [dataSource]="locales()" class="w-full">
+          <ng-container matColumnDef="nombre">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let item" class="font-medium text-gray-900">
+              {{ item.nombre }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="area">
+            <th mat-header-cell *matHeaderCellDef>Área (m²)</th>
+            <td mat-cell *matCellDef="let item">{{ item.area }} m²</td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let item">{{ item.estado }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+            <td mat-cell *matCellDef="let item" class="text-right">
+              <button
+                mat-button
+                color="primary"
+                type="button"
+                (click)="verDetalleLocal(item.id)"
+              >
+                <mat-icon>visibility</mat-icon>
+                <span>Ver detalle</span>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnasVisibles"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnasVisibles"></tr>
+        </table>
+      </app-tabla-paginada>
+    }
+  }
+</section>

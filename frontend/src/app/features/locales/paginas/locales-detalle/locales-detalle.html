@@ -1,0 +1,70 @@
+<section class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <button mat-icon-button type="button" aria-label="Volver a locales" (click)="volverALista()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900">Detalle de Local</h1>
+        <p class="text-sm text-gray-500">Ficha técnica y características del local.</p>
+      </div>
+    </div>
+
+    @if (estado() === 'con-datos') {
+      <button mat-flat-button color="primary" type="button" (click)="abrirModalEdicion()">
+        <mat-icon>edit</mat-icon>
+        <span>Editar</span>
+      </button>
+    }
+  </header>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando ficha del local..." />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-8 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-4 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarLocal(id())">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      @if (local(); as item) {
+        <mat-card appearance="outlined" class="p-6">
+          <div class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">{{ item.nombre }}</h2>
+              <p class="text-sm text-gray-500">ID #{{ item.id }}</p>
+            </div>
+            <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-700">
+              {{ item.estado }}
+            </span>
+          </div>
+
+          <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Área</dt>
+              <dd class="mt-1 text-sm font-medium text-gray-900">{{ item.area }} m²</dd>
+            </div>
+
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Estado</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ item.estado }}</dd>
+            </div>
+
+            <div class="sm:col-span-2">
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Descripción</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ item.descripcion ?? '—' }}</dd>
+            </div>
+          </dl>
+        </mat-card>
+      }
+    }
+  }
+</section>
