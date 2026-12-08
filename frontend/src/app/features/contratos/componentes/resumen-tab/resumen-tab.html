@@ -1,0 +1,120 @@
+@if (contrato(); as item) {
+  <div class="space-y-4 pt-4">
+    <!-- Balance de deuda -->
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <mat-card appearance="outlined" class="p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Cuotas adeudadas</p>
+        <p class="mt-1 text-xl font-semibold text-gray-900">
+          {{ item.deuda.total_cuotas_adeudadas | moneda }}
+        </p>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Consumos pendientes</p>
+        <p class="mt-1 text-xl font-semibold text-gray-900">
+          {{ item.deuda.total_consumos_pendientes | moneda }}
+        </p>
+      </mat-card>
+
+      <mat-card appearance="outlined" class="p-4">
+        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Deuda total</p>
+        <p class="mt-1 text-xl font-semibold text-red-700">
+          {{ item.deuda.total_deuda | moneda }}
+        </p>
+      </mat-card>
+    </div>
+
+    <!-- Ficha técnica del contrato -->
+    <mat-card appearance="outlined" class="p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+        <h3 class="text-lg font-semibold text-gray-900">Información del Contrato</h3>
+
+        <div class="flex flex-wrap gap-2">
+          <button
+            mat-stroked-button
+            color="primary"
+            type="button"
+            [disabled]="!esVigente()"
+            (click)="editar.emit()"
+          >
+            <mat-icon>edit</mat-icon>
+            <span>Editar</span>
+          </button>
+
+          <button
+            mat-stroked-button
+            color="accent"
+            type="button"
+            [disabled]="!puedeRenovar()"
+            (click)="renovar.emit()"
+          >
+            <mat-icon>autorenew</mat-icon>
+            <span>Renovar</span>
+          </button>
+
+          <button
+            mat-stroked-button
+            color="warn"
+            type="button"
+            [disabled]="!esVigente()"
+            (click)="cerrar.emit()"
+          >
+            <mat-icon>lock</mat-icon>
+            <span>Cerrar contrato</span>
+          </button>
+        </div>
+      </div>
+
+      <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Inquilino</dt>
+          <dd class="mt-1 text-sm font-medium text-gray-900">
+            {{ item.inquilino.nombre }} ({{ item.inquilino.documento }})
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Local</dt>
+          <dd class="mt-1 text-sm font-medium text-gray-900">
+            {{ item.local.nombre }} ({{ item.local.area }} m²)
+          </dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Precio mensual</dt>
+          <dd class="mt-1 text-sm font-medium text-gray-900">{{ item.precio_mensual | moneda }}</dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Garantía</dt>
+          <dd class="mt-1 text-sm text-gray-900">{{ item.garantia | moneda }}</dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Lectura inicial de luz</dt>
+          <dd class="mt-1 text-sm text-gray-900">{{ item.lectura_inicial_luz }} kWh</dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Fecha de inicio</dt>
+          <dd class="mt-1 text-sm text-gray-900">{{ item.fecha_inicio | fecha:'larga' }}</dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Vencimiento / Duración</dt>
+          <dd class="mt-1 text-sm text-gray-900">{{ item.duracion_meses }}</dd>
+        </div>
+
+        <div>
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Fecha de creación</dt>
+          <dd class="mt-1 text-sm text-gray-900">{{ item.fecha_creacion | fecha:'larga' }}</dd>
+        </div>
+
+        <div class="sm:col-span-2 lg:col-span-3">
+          <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Observaciones</dt>
+          <dd class="mt-1 text-sm text-gray-900">{{ item.observaciones ?? '—' }}</dd>
+        </div>
+      </dl>
+    </mat-card>
+  </div>
+}

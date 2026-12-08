@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>Renovar Contrato #{{ data.contrato.id }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="renovarContrato()">
+  <mat-dialog-content class="flex flex-col gap-3 pt-2">
+    @if (mensajeError()) {
+      <div class="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+        <mat-icon class="!text-base !h-4 !w-4">error_outline</mat-icon>
+        <span>{{ mensajeError() }}</span>
+      </div>
+    }
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Nueva fecha de inicio</mat-label>
+      <input matInput type="date" formControlName="fecha_inicio" />
+      @if (form.controls.fecha_inicio.hasError('required') || form.controls.fecha_inicio.hasError('pattern')) {
+        <mat-error>Ingresa una fecha válida (YYYY-MM-DD).</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Precio mensual (S/.) (opcional)</mat-label>
+      <input matInput type="number" step="0.01" formControlName="precio_mensual" />
+      @if (form.controls.precio_mensual.hasError('min') || form.controls.precio_mensual.hasError('pattern')) {
+        <mat-error>Monto positivo con máximo 2 decimales.</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Observaciones (opcional)</mat-label>
+      <textarea matInput rows="3" formControlName="observaciones" maxlength="255"></textarea>
+      @if (form.controls.observaciones.hasError('maxlength')) {
+        <mat-error>Máximo 255 caracteres.</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="cancelar()" [disabled]="enviando()">
+      Cancelar
+    </button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
+      {{ enviando() ? 'Renovando...' : 'Renovar contrato' }}
+    </button>
+  </mat-dialog-actions>
+</form>

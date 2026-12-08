@@ -1,0 +1,149 @@
+<section class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <button mat-icon-button type="button" aria-label="Volver a contratos" (click)="volverALista()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900">Nuevo Contrato</h1>
+        <p class="text-sm text-gray-500">Registra el contrato, la garantía y el pago de la primera cuota.</p>
+      </div>
+    </div>
+  </header>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando inquilinos y locales disponibles..." />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-8 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-4 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarSelectores()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('listo') {
+      <mat-card appearance="outlined" class="p-6">
+        <form [formGroup]="form" (ngSubmit)="crearContrato()" class="space-y-4">
+          @if (errorFormulario()) {
+            <div class="flex items-center gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              <mat-icon class="!text-base !h-4 !w-4">error_outline</mat-icon>
+              <span>{{ errorFormulario() }}</span>
+            </div>
+          }
+
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Inquilino (activo)</mat-label>
+              <mat-select formControlName="inquilino_id">
+                @for (inq of inquilinos(); track inq.id) {
+                  <mat-option [value]="inq.id">{{ inq.nombre }} ({{ inq.documento }})</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.inquilino_id.hasError('required')) {
+                <mat-error>Selecciona un inquilino.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Local (libre)</mat-label>
+              <mat-select formControlName="local_id">
+                @for (loc of locales(); track loc.id) {
+                  <mat-option [value]="loc.id">{{ loc.nombre }} ({{ loc.area }} m²)</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.local_id.hasError('required')) {
+                <mat-error>Selecciona un local.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Precio mensual (S/.)</mat-label>
+              <input matInput type="number" step="0.01" formControlName="precio_mensual" placeholder="Ej. 1200.00" />
+              @if (form.controls.precio_mensual.hasError('required')) {
+                <mat-error>El precio mensual es obligatorio.</mat-error>
+              } @else if (form.controls.precio_mensual.hasError('min') || form.controls.precio_mensual.hasError('pattern')) {
+                <mat-error>Monto positivo con máximo 2 decimales.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Garantía (S/.)</mat-label>
+              <input matInput type="number" step="0.01" formControlName="garantia" placeholder="Ej. 1200.00" />
+              @if (form.controls.garantia.hasError('required')) {
+                <mat-error>La garantía es obligatoria.</mat-error>
+              } @else if (form.controls.garantia.hasError('min') || form.controls.garantia.hasError('pattern')) {
+                <mat-error>Monto positivo con máximo 2 decimales.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Lectura inicial de luz (kWh)</mat-label>
+              <input matInput type="number" step="0.01" formControlName="lectura_inicial_luz" placeholder="Ej. 150.00" />
+              @if (form.controls.lectura_inicial_luz.hasError('required')) {
+                <mat-error>La lectura inicial es obligatoria.</mat-error>
+              } @else if (form.controls.lectura_inicial_luz.hasError('min') || form.controls.lectura_inicial_luz.hasError('pattern')) {
+                <mat-error>Número mayor o igual a 0 con máximo 2 decimales.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Fecha de inicio</mat-label>
+              <input matInput type="date" formControlName="fecha_inicio" />
+              @if (form.controls.fecha_inicio.hasError('required') || form.controls.fecha_inicio.hasError('pattern')) {
+                <mat-error>Fecha válida en formato YYYY-MM-DD.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Duración (meses)</mat-label>
+              <input matInput type="number" formControlName="duracion_meses" placeholder="Ej. 12" />
+              @if (form.controls.duracion_meses.hasError('required') || form.controls.duracion_meses.hasError('min') || form.controls.duracion_meses.hasError('pattern')) {
+                <mat-error>Entero mínimo 1.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Método de pago inicial</mat-label>
+              <mat-select formControlName="metodo_pago">
+                @for (metodo of metodosPago; track metodo.value) {
+                  <mat-option [value]="metodo.value">{{ metodo.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full">
+              <mat-label>Referencia de pago (opcional)</mat-label>
+              <input matInput formControlName="referencia" maxlength="100" placeholder="Ej. OP-998877" />
+              @if (form.controls.referencia.hasError('maxlength')) {
+                <mat-error>Máximo 100 caracteres.</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="w-full md:col-span-2">
+              <mat-label>Observaciones (opcional)</mat-label>
+              <textarea matInput rows="2" formControlName="observaciones" maxlength="255"></textarea>
+              @if (form.controls.observaciones.hasError('maxlength')) {
+                <mat-error>Máximo 255 caracteres.</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button mat-button type="button" (click)="volverALista()" [disabled]="enviando()">
+              Cancelar
+            </button>
+            <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
+              {{ enviando() ? 'Creando...' : 'Crear Contrato' }}
+            </button>
+          </div>
+        </form>
+      </mat-card>
+    }
+  }
+</section>

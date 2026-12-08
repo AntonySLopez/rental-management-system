@@ -12,7 +12,7 @@ export const routes: Routes = [
       // { path: 'dashboard', data: { breadcrumb: 'Dashboard' }, loadChildren: () => import('./features/dashboard/dashboard.routes').then((m) => m.DASHBOARD_ROUTES) },
       { path: 'inquilinos', data: { breadcrumb: 'Inquilinos' }, loadChildren: () => import('./features/inquilinos/inquilinos.routes').then((m) => m.INQUILINOS_ROUTES) },
       { path: 'locales', data: { breadcrumb: 'Locales' }, loadChildren: () => import('./features/locales/locales.routes').then((m) => m.LOCALES_ROUTES) },
-      // { path: 'contratos', data: { breadcrumb: 'Contratos' }, loadChildren: () => import('./features/contratos/contratos.routes').then((m) => m.CONTRATOS_ROUTES) },
+      { path: 'contratos', data: { breadcrumb: 'Contratos' }, loadChildren: () => import('./features/contratos/contratos.routes').then((m) => m.CONTRATOS_ROUTES) },
     ],
   },
   // Fase 5: { path: 'login', loadComponent: () => import('./features/auth/paginas/login/login.component').then((m) => m.LoginComponent) },

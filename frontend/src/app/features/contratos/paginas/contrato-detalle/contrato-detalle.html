@@ -1,0 +1,71 @@
+<section class="space-y-4">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <button mat-icon-button type="button" aria-label="Volver a contratos" (click)="volverALista()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <div>
+        <h1 class="text-2xl font-semibold text-gray-900">
+          Contrato @if (contrato(); as item) { #{{ item.id }} }
+        </h1>
+        <p class="text-sm text-gray-500">Hub central de contrato, garantía, cuotas y consumo de luz.</p>
+      </div>
+    </div>
+
+    @if (contrato(); as item) {
+      <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium uppercase text-gray-700">
+        {{ item.estado }}
+      </span>
+    }
+  </header>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando expediente del contrato..." />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-8 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-4 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarContrato(id())">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      @if (contrato(); as item) {
+        <mat-tab-group animationDuration="150ms">
+          <mat-tab label="Resumen">
+            <app-resumen-tab
+              [contrato]="item"
+              (editar)="abrirModalEdicion()"
+              (cerrar)="solicitarCerrarContrato()"
+              (renovar)="abrirModalRenovacion()"
+            />
+          </mat-tab>
+
+          <mat-tab label="Garantía">
+            <div class="p-6 text-sm text-gray-500">
+              Submódulo Garantía disponible en la Fase 5.1.
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Cuotas de Alquiler">
+            <div class="p-6 text-sm text-gray-500">
+              Submódulo Cuotas de Alquiler disponible en la Fase 5.2.
+            </div>
+          </mat-tab>
+
+          <mat-tab label="Consumos de Luz">
+            <div class="p-6 text-sm text-gray-500">
+              Submódulo Consumos de Luz disponible en la Fase 5.3.
+            </div>
+          </mat-tab>
+        </mat-tab-group>
+      }
+    }
+  }
+</section>
