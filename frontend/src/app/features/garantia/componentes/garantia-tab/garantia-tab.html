@@ -1,0 +1,129 @@
+<div class="space-y-6 pt-4">
+  <!-- Tarjeta de Balance de Garantía (EP#15) -->
+  @switch (estadoGarantia()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando balance de garantía..." />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-3 text-sm font-medium text-red-800">{{ errorGarantia() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarGarantia()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      @if (garantia(); as gar) {
+        <mat-card appearance="outlined" class="p-6">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-4">
+            <div>
+              <h3 class="text-lg font-semibold text-gray-900">Balance de Garantía</h3>
+              <p class="text-xs text-gray-500">Registrada el {{ gar.fecha_registro | fecha:'larga' }}</p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium uppercase text-gray-700">
+                {{ gar.estado }}
+              </span>
+              @if (gar.estado === 'retenida') {
+                <button mat-flat-button color="primary" type="button" (click)="abrirModalMovimiento()">
+                  <mat-icon>add</mat-icon>
+                  <span>Registrar movimiento</span>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Monto inicial</p>
+              <p class="mt-1 text-xl font-semibold text-gray-900">{{ gar.monto | moneda }}</p>
+            </div>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Saldo actual</p>
+              <p class="mt-1 text-xl font-semibold text-blue-700">{{ gar.saldo | moneda }}</p>
+            </div>
+          </div>
+        </mat-card>
+      }
+    }
+  }
+
+  <!-- Tabla de Movimientos de Garantía (EP#16) -->
+  <div class="space-y-3">
+    <h4 class="text-base font-semibold text-gray-900">Historial de Movimientos</h4>
+
+    @switch (estadoMovimientos()) {
+      @case ('cargando') {
+        <app-cargando-spinner mensaje="Cargando movimientos..." />
+      }
+
+      @case ('vacio') {
+        <app-estado-vacio
+          icono="receipt_long"
+          titulo="Sin movimientos registrados"
+          mensaje="Aún no existen movimientos adicionales sobre esta garantía."
+        />
+      }
+
+      @case ('error') {
+        <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+          <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+          <p class="mb-3 text-sm font-medium text-red-800">{{ errorMovimientos() }}</p>
+          <button mat-stroked-button color="warn" type="button" (click)="cargarMovimientos()">
+            <mat-icon>refresh</mat-icon>
+            <span>Reintentar</span>
+          </button>
+        </div>
+      }
+
+      @case ('con-datos') {
+        <app-tabla-paginada
+          [total]="totalMovimientos()"
+          [pagina]="paginaMovimientos()"
+          [limite]="limiteMovimientos()"
+          (cambioPagina)="cambiarPaginaMovimientos($event)"
+        >
+          <table mat-table [dataSource]="movimientos()" class="w-full">
+            <ng-container matColumnDef="fecha_registro">
+              <th mat-header-cell *matHeaderCellDef>Fecha</th>
+              <td mat-cell *matCellDef="let item">{{ item.fecha_registro | fecha:'corta' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="tipo_accion">
+              <th mat-header-cell *matHeaderCellDef>Acción</th>
+              <td mat-cell *matCellDef="let item" class="font-medium">{{ item.tipo_accion }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="monto">
+              <th mat-header-cell *matHeaderCellDef>Monto</th>
+              <td mat-cell *matCellDef="let item">{{ item.monto | moneda }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="metodo_pago">
+              <th mat-header-cell *matHeaderCellDef>Método</th>
+              <td mat-cell *matCellDef="let item">{{ item.metodo_pago }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="referencia">
+              <th mat-header-cell *matHeaderCellDef>Referencia</th>
+              <td mat-cell *matCellDef="let item">{{ item.referencia ?? '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="observaciones">
+              <th mat-header-cell *matHeaderCellDef>Observaciones</th>
+              <td mat-cell *matCellDef="let item">{{ item.observaciones ?? '—' }}</td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columnasVisibles"></tr>
+            <tr mat-row *matRowDef="let row; columns: columnasVisibles"></tr>
+          </table>
+        </app-tabla-paginada>
+      }
+    }
+  </div>
+</div>

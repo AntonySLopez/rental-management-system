@@ -48,21 +48,24 @@
           </mat-tab>
 
           <mat-tab label="Garantía">
-            <div class="p-6 text-sm text-gray-500">
-              Submódulo Garantía disponible en la Fase 5.1.
-            </div>
+            <app-garantia-tab [contratoId]="item.id" />
           </mat-tab>
 
           <mat-tab label="Cuotas de Alquiler">
-            <div class="p-6 text-sm text-gray-500">
-              Submódulo Cuotas de Alquiler disponible en la Fase 5.2.
-            </div>
+            <app-cuotas-tab
+              [contratoId]="item.id"
+              [contratoActivo]="contratoActivo()"
+              (pagoRegistrado)="cargarContrato(item.id)"
+            />
           </mat-tab>
 
           <mat-tab label="Consumos de Luz">
-            <div class="p-6 text-sm text-gray-500">
-              Submódulo Consumos de Luz disponible en la Fase 5.3.
-            </div>
+            <app-consumos-tab
+              [contratoId]="item.id"
+              [contratoActivo]="contratoActivo()"
+              [lecturaSugerida]="item.lectura_inicial_luz"
+              (consumoActualizado)="cargarContrato(item.id)"
+            />
           </mat-tab>
         </mat-tab-group>
       }

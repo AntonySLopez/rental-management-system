@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -10,6 +10,9 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '../../../../shared/componentes/confirm-dialog/confirm-dialog.component';
+import { CuotasTab } from '../../../alquiler';
+import { ConsumosTab } from '../../../consumo';
+import { GarantiaTab } from '../../../garantia';
 import { ResumenTab } from '../../componentes/resumen-tab/resumen-tab';
 import {
   EditarContratoDialog,
@@ -27,8 +30,8 @@ type EstadoVista = 'cargando' | 'con-datos' | 'error';
 
 /**
  * Pantalla P7 — Hub Central de Detalle de Contrato (Smart Component).
- * Implementa P7A (cargarContrato), P7B (abrirModalEdicion),
- * P7C (solicitarCerrarContrato) y P7D (abrirModalRenovacion).
+ * Orquesta el contrato (P7A–P7D) y compone los features Garantía,
+ * Alquiler/Cuotas y Consumo de Luz.
  */
 @Component({
   selector: 'app-contrato-detalle',
@@ -38,6 +41,9 @@ type EstadoVista = 'cargando' | 'con-datos' | 'error';
     MatTabsModule,
     CargandoSpinnerComponent,
     ResumenTab,
+    GarantiaTab,
+    CuotasTab,
+    ConsumosTab,
   ],
   templateUrl: './contrato-detalle.html',
   styleUrl: './contrato-detalle.css',
@@ -50,9 +56,11 @@ export class ContratoDetalle {
 
   readonly id = input.required<string>();
 
+  // Estado principal del contrato (P7A)
   readonly estado = signal<EstadoVista>('cargando');
   readonly contrato = signal<DetalleContratoResponse | null>(null);
   readonly mensajeError = signal<string | null>(null);
+  readonly contratoActivo = computed(() => this.contrato()?.estado === 'activo');
 
   constructor() {
     effect(() => {
@@ -60,9 +68,11 @@ export class ContratoDetalle {
     });
   }
 
-  /**
-   * P7A.cargarContrato(id): Consume EP#11 (GET /contrato/:id).
-   */
+  // ============================================================================
+  // Contrato Base (P7A–P7D)
+  // ============================================================================
+
+  /** P7A.cargarContrato(id): Consume EP#11 (GET /contrato/:id). */
   cargarContrato(id: string): void {
     this.estado.set('cargando');
     this.mensajeError.set(null);
@@ -82,9 +92,7 @@ export class ContratoDetalle {
     });
   }
 
-  /**
-   * P7B.abrirModalEdicion(): Abre D3 y recarga el contrato si se actualizó.
-   */
+  /** P7B.abrirModalEdicion(): Abre D3 y recarga el contrato si se actualizó. */
   abrirModalEdicion(): void {
     const actual = this.contrato();
     if (!actual) {
@@ -93,10 +101,7 @@ export class ContratoDetalle {
 
     const ref = this.dialog.open<EditarContratoDialog, EditarContratoDialogData, boolean>(
       EditarContratoDialog,
-      {
-        width: '480px',
-        data: { contrato: actual },
-      }
+      { width: '480px', data: { contrato: actual } }
     );
 
     ref.afterClosed().subscribe((actualizado) => {
@@ -106,9 +111,7 @@ export class ContratoDetalle {
     });
   }
 
-  /**
-   * P7C.solicitarCerrarContrato(): Abre D5 (confirm-dialog) y ejecuta EP#13.
-   */
+  /** P7C.solicitarCerrarContrato(): Abre D5 (confirm-dialog) y ejecuta EP#13. */
   solicitarCerrarContrato(): void {
     const actual = this.contrato();
     if (!actual) {
@@ -153,9 +156,7 @@ export class ContratoDetalle {
     });
   }
 
-  /**
-   * P7D.abrirModalRenovacion(): Abre D4 y navega/recarga el contrato renovado.
-   */
+  /** P7D.abrirModalRenovacion(): Abre D4 y navega/recarga el contrato renovado. */
   abrirModalRenovacion(): void {
     const actual = this.contrato();
     if (!actual) {

@@ -1,0 +1,104 @@
+<div class="space-y-4 pt-4">
+  <div class="flex items-center justify-between">
+    <h3 class="text-base font-semibold text-gray-900">Lecturas y Consumos de Luz</h3>
+
+    @if (contratoActivo()) {
+      <button mat-flat-button color="primary" type="button" (click)="abrirModalRegistroConsumo()">
+        <mat-icon>bolt</mat-icon>
+        <span>Registrar consumo</span>
+      </button>
+    }
+  </div>
+
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando consumos de luz..." />
+    }
+
+    @case ('vacio') {
+      <app-estado-vacio
+        icono="electric_meter"
+        titulo="Sin consumos registrados"
+        mensaje="Aún no se han registrado lecturas de luz para este contrato."
+        [textoBoton]="contratoActivo() ? 'Registrar Consumo' : ''"
+        iconoBoton="bolt"
+        (accion)="abrirModalRegistroConsumo()"
+      />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-3 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarConsumos()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+        <table mat-table [dataSource]="consumos()" class="w-full">
+          <ng-container matColumnDef="fecha_inicio">
+            <th mat-header-cell *matHeaderCellDef>Desde</th>
+            <td mat-cell *matCellDef="let item">{{ item.fecha_inicio | fecha:'corta' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="fecha_fin">
+            <th mat-header-cell *matHeaderCellDef>Hasta</th>
+            <td mat-cell *matCellDef="let item">{{ item.fecha_fin | fecha:'corta' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="consumo_kwh_total">
+            <th mat-header-cell *matHeaderCellDef>Consumo</th>
+            <td mat-cell *matCellDef="let item">{{ item.consumo_kwh_total }} kWh</td>
+          </ng-container>
+
+          <ng-container matColumnDef="monto">
+            <th mat-header-cell *matHeaderCellDef>Monto</th>
+            <td mat-cell *matCellDef="let item" class="font-medium">{{ item.monto | moneda }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let item">{{ item.estado }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+            <td mat-cell *matCellDef="let item" class="text-right">
+              <div class="flex justify-end gap-2">
+                @if (item.estado !== 'anulada') {
+                  <button
+                    mat-button
+                    color="primary"
+                    type="button"
+                    (click)="verDetalleConsumo(item.id)"
+                  >
+                    <mat-icon>visibility</mat-icon>
+                    <span>Detalle</span>
+                  </button>
+                }
+                @if (esPagable(item)) {
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="abrirModalPagoConsumo(item)"
+                  >
+                    <mat-icon>payments</mat-icon>
+                    <span>Pagar</span>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnasVisibles"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnasVisibles"></tr>
+        </table>
+      </div>
+    }
+  }
+</div>

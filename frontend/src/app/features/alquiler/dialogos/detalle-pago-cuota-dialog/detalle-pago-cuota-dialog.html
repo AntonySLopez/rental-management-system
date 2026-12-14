@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Comprobante de Pago — Cuota #{{ data.cuotaId }}</h2>
+
+<mat-dialog-content class="pt-2">
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando comprobante..." />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-3 text-sm text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarPago()">
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      @if (pago(); as item) {
+        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">ID de Pago</dt>
+            <dd class="mt-1 text-sm font-medium text-gray-900">#{{ item.id }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Monto pagado</dt>
+            <dd class="mt-1 text-sm font-semibold text-gray-900">{{ item.monto | moneda }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Método de pago</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ item.metodo_pago }}</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Referencia</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ item.referencia ?? '—' }}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Fecha de registro</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ item.fecha_registro | fecha:'larga' }}</dd>
+          </div>
+          <div class="sm:col-span-2">
+            <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Observaciones</dt>
+            <dd class="mt-1 text-sm text-gray-900">{{ item.observaciones ?? '—' }}</dd>
+          </div>
+        </dl>
+      }
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cerrar()">Cerrar</button>
+</mat-dialog-actions>

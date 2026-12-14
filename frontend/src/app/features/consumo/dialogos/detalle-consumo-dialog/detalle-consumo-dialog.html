@@ -1,0 +1,88 @@
+<h2 mat-dialog-title>Detalle de Consumo #{{ data.consumoId }}</h2>
+
+<mat-dialog-content class="pt-2">
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando desglose del consumo..." />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-4 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-3 text-sm text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarDetalle()">
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      @if (detalle(); as item) {
+        <div class="space-y-4">
+          <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Periodo</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                {{ item.fecha_inicio | fecha:'corta' }} — {{ item.fecha_fin | fecha:'corta' }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Estado</dt>
+              <dd class="mt-1 text-sm font-medium uppercase text-gray-900">{{ item.estado }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Lectura anterior / actual</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                {{ item.lectura_anterior }} → {{ item.lectura_actual }} kWh
+              </dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Consumo total</dt>
+              <dd class="mt-1 text-sm font-medium text-gray-900">{{ item.consumo_kwh_total }} kWh</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Precio kWh</dt>
+              <dd class="mt-1 text-sm text-gray-900">S/. {{ item.precio_kwh }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Alumbrado público</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ item.alumbrado_publico | moneda }}</dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="text-xs font-medium uppercase tracking-wide text-gray-500">Monto total</dt>
+              <dd class="mt-1 text-base font-semibold text-gray-900">{{ item.monto | moneda }}</dd>
+            </div>
+          </dl>
+
+          @if (item.pago; as pago) {
+            <div class="rounded-md border border-green-200 bg-green-50 p-4">
+              <h4 class="mb-2 text-sm font-semibold text-green-900">Pago Registrado</h4>
+              <dl class="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                <div>
+                  <dt class="text-xs text-green-700">Monto pagado</dt>
+                  <dd class="font-medium text-green-900">{{ pago.monto | moneda }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-green-700">Método</dt>
+                  <dd class="text-green-900">{{ pago.metodo_pago }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-green-700">Referencia</dt>
+                  <dd class="text-green-900">{{ pago.referencia ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt class="text-xs text-green-700">Fecha</dt>
+                  <dd class="text-green-900">{{ pago.fecha_registro | fecha:'larga' }}</dd>
+                </div>
+              </dl>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" (click)="cerrar()">Cerrar</button>
+</mat-dialog-actions>

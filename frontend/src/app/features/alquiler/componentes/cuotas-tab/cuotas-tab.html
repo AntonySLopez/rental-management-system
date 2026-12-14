@@ -1,0 +1,85 @@
+<div class="space-y-4 pt-4">
+  @switch (estado()) {
+    @case ('cargando') {
+      <app-cargando-spinner mensaje="Cargando cronograma de cuotas..." />
+    }
+
+    @case ('vacio') {
+      <app-estado-vacio
+        icono="event_busy"
+        titulo="Sin cuotas registradas"
+        mensaje="Este contrato aún no tiene cuotas de alquiler generadas."
+      />
+    }
+
+    @case ('error') {
+      <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+        <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+        <p class="mb-3 text-sm font-medium text-red-800">{{ mensajeError() }}</p>
+        <button mat-stroked-button color="warn" type="button" (click)="cargarCuotas()">
+          <mat-icon>refresh</mat-icon>
+          <span>Reintentar</span>
+        </button>
+      </div>
+    }
+
+    @case ('con-datos') {
+      <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+        <table mat-table [dataSource]="cuotas()" class="w-full">
+          <ng-container matColumnDef="fecha_inicio">
+            <th mat-header-cell *matHeaderCellDef>Periodo Inicio</th>
+            <td mat-cell *matCellDef="let item">{{ item.fecha_inicio | fecha:'corta' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="fecha_vencimiento">
+            <th mat-header-cell *matHeaderCellDef>Vencimiento</th>
+            <td mat-cell *matCellDef="let item">{{ item.fecha_vencimiento | fecha:'corta' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="monto">
+            <th mat-header-cell *matHeaderCellDef>Monto</th>
+            <td mat-cell *matCellDef="let item" class="font-medium">{{ item.monto | moneda }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="estado">
+            <th mat-header-cell *matHeaderCellDef>Estado</th>
+            <td mat-cell *matCellDef="let item">{{ item.estado }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="acciones">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+            <td mat-cell *matCellDef="let item" class="text-right">
+              <div class="flex justify-end gap-2">
+                @if (item.estado !== 'anulada') {
+                  <button
+                    mat-button
+                    color="primary"
+                    type="button"
+                    (click)="verDetallePago(item.id)"
+                  >
+                    <mat-icon>receipt</mat-icon>
+                    <span>Detalle</span>
+                  </button>
+                }
+                @if (esPagable(item)) {
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    (click)="abrirModalPagoCuota(item)"
+                  >
+                    <mat-icon>payments</mat-icon>
+                    <span>Pagar</span>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="columnasVisibles"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnasVisibles"></tr>
+        </table>
+      </div>
+    }
+  }
+</div>
