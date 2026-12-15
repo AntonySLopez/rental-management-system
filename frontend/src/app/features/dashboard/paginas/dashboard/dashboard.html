@@ -1,0 +1,232 @@
+<section class="space-y-6">
+  <header class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-semibold text-gray-900">Dashboard Ejecutivo</h1>
+      <p class="text-sm text-gray-500">Resumen operativo de locales, inquilinos y contratos vigentes.</p>
+    </div>
+
+    <button mat-stroked-button type="button" (click)="cargarDashboard()" [disabled]="cargandoAlguno()">
+      <mat-icon>refresh</mat-icon>
+      <span>Actualizar todo</span>
+    </button>
+  </header>
+
+  <!-- Fila Superior: Tarjetas KPI independientes -->
+  <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+    <!-- KPI Locales -->
+    <mat-card appearance="outlined" class="p-5">
+      <div class="flex items-start justify-between">
+        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Locales</p>
+        <mat-icon class="text-emerald-700">storefront</mat-icon>
+      </div>
+
+      @switch (estadoLocales()) {
+        @case ('cargando') {
+          <div class="py-4">
+            <app-cargando-spinner mensaje="Cargando locales..." />
+          </div>
+        }
+        @case ('error') {
+          <div class="mt-3 space-y-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+            <p>{{ errorLocales() }}</p>
+            <button mat-stroked-button color="warn" type="button" (click)="cargarLocales()">
+              <mat-icon>refresh</mat-icon>
+              <span>Reintentar</span>
+            </button>
+          </div>
+        }
+        @case ('con-datos') {
+          <p class="mt-1 text-3xl font-semibold text-gray-900">{{ totalLocales() }}</p>
+          <p class="mt-2 text-xs text-gray-600">
+            <span class="font-medium text-emerald-700">{{ localesLibres() }} libres</span>
+            ·
+            <span class="font-medium text-gray-700">{{ localesOcupados() }} ocupados</span>
+          </p>
+        }
+      }
+
+      <div class="mt-4">
+        <button mat-button color="primary" type="button" (click)="irALocales()">
+          Ver locales
+        </button>
+      </div>
+    </mat-card>
+
+    <!-- KPI Contratos -->
+    <mat-card appearance="outlined" class="p-5">
+      <div class="flex items-start justify-between">
+        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Contratos</p>
+        <mat-icon class="text-blue-700">description</mat-icon>
+      </div>
+
+      @switch (estadoContratos()) {
+        @case ('cargando') {
+          <div class="py-4">
+            <app-cargando-spinner mensaje="Cargando contratos..." />
+          </div>
+        }
+        @case ('error') {
+          <div class="mt-3 space-y-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+            <p>{{ errorContratos() }}</p>
+            <button mat-stroked-button color="warn" type="button" (click)="cargarContratos()">
+              <mat-icon>refresh</mat-icon>
+              <span>Reintentar</span>
+            </button>
+          </div>
+        }
+        @case ('con-datos') {
+          <p class="mt-1 text-3xl font-semibold text-gray-900">{{ contratosVigentes() }}</p>
+          <p class="mt-2 text-xs text-gray-600">
+            Vigentes de {{ totalContratos() }} registrados
+          </p>
+        }
+      }
+
+      <div class="mt-4">
+        <button mat-button color="primary" type="button" (click)="irAContratos()">
+          Ver contratos
+        </button>
+      </div>
+    </mat-card>
+
+    <!-- KPI Inquilinos -->
+    <mat-card appearance="outlined" class="p-5">
+      <div class="flex items-start justify-between">
+        <p class="text-xs font-medium uppercase tracking-wide text-gray-500">Inquilinos</p>
+        <mat-icon class="text-indigo-700">group</mat-icon>
+      </div>
+
+      @switch (estadoInquilinos()) {
+        @case ('cargando') {
+          <div class="py-4">
+            <app-cargando-spinner mensaje="Cargando inquilinos..." />
+          </div>
+        }
+        @case ('error') {
+          <div class="mt-3 space-y-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+            <p>{{ errorInquilinos() }}</p>
+            <button mat-stroked-button color="warn" type="button" (click)="cargarInquilinos()">
+              <mat-icon>refresh</mat-icon>
+              <span>Reintentar</span>
+            </button>
+          </div>
+        }
+        @case ('con-datos') {
+          <p class="mt-1 text-3xl font-semibold text-gray-900">{{ totalInquilinos() }}</p>
+          <p class="mt-2 text-xs text-gray-600">Registrados en el directorio</p>
+        }
+      }
+
+      <div class="mt-4">
+        <button mat-button color="primary" type="button" (click)="irAInquilinos()">
+          Ver inquilinos
+        </button>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Fila Intermedia: Accesos Rápidos (siempre visible) -->
+  <mat-card appearance="outlined" class="p-5">
+    <h2 class="mb-3 text-base font-semibold text-gray-900">Acciones Rápidas</h2>
+    <div class="flex flex-wrap gap-3">
+      <button mat-flat-button color="primary" type="button" (click)="irACrearContrato()">
+        <mat-icon>post_add</mat-icon>
+        <span>Crear Contrato</span>
+      </button>
+
+      <button mat-stroked-button color="primary" type="button" (click)="abrirNuevoInquilino()">
+        <mat-icon>person_add</mat-icon>
+        <span>Nuevo Inquilino</span>
+      </button>
+
+      <button mat-stroked-button color="primary" type="button" (click)="abrirNuevoLocal()">
+        <mat-icon>add_business</mat-icon>
+        <span>Nuevo Local</span>
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Fila Inferior: Tabla de Contratos Vigentes (independiente) -->
+  <div class="space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-semibold text-gray-900">Contratos Vigentes</h2>
+      <button mat-button color="primary" type="button" (click)="irAContratos()">
+        Ver todos
+      </button>
+    </div>
+
+    @switch (estadoContratos()) {
+      @case ('cargando') {
+        <app-cargando-spinner mensaje="Cargando contratos vigentes..." />
+      }
+
+      @case ('error') {
+        <div class="flex flex-col items-center justify-center rounded-lg border border-red-200 bg-red-50 p-6 text-center">
+          <mat-icon class="mb-2 text-red-600">error_outline</mat-icon>
+          <p class="mb-3 text-sm font-medium text-red-800">{{ errorContratos() }}</p>
+          <button mat-stroked-button color="warn" type="button" (click)="cargarContratos()">
+            <mat-icon>refresh</mat-icon>
+            <span>Reintentar</span>
+          </button>
+        </div>
+      }
+
+      @case ('con-datos') {
+        @if (contratosPrioritarios().length === 0) {
+          <app-estado-vacio
+            icono="description"
+            titulo="Sin contratos vigentes"
+            mensaje="Crea un nuevo contrato para comenzar a gestionar cobros y consumos."
+            textoBoton="Crear Contrato"
+            iconoBoton="post_add"
+            (accion)="irACrearContrato()"
+          />
+        } @else {
+          <div class="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+            <table mat-table [dataSource]="contratosPrioritarios()" class="w-full">
+              <ng-container matColumnDef="inquilino">
+                <th mat-header-cell *matHeaderCellDef>Inquilino</th>
+                <td mat-cell *matCellDef="let item" class="font-medium text-gray-900">
+                  {{ item.inquilino }}
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="local">
+                <th mat-header-cell *matHeaderCellDef>Local</th>
+                <td mat-cell *matCellDef="let item">{{ item.local }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="precio_mensual">
+                <th mat-header-cell *matHeaderCellDef>Alquiler</th>
+                <td mat-cell *matCellDef="let item">{{ item.precio_mensual | moneda }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="fecha_inicio">
+                <th mat-header-cell *matHeaderCellDef>Inicio</th>
+                <td mat-cell *matCellDef="let item">{{ item.fecha_inicio | fecha:'corta' }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="estado">
+                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                <td mat-cell *matCellDef="let item">{{ item.estado }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="acciones">
+                <th mat-header-cell *matHeaderCellDef class="text-right">Acciones</th>
+                <td mat-cell *matCellDef="let item" class="text-right">
+                  <button mat-button color="primary" type="button" (click)="verContrato(item.id)">
+                    <mat-icon>visibility</mat-icon>
+                    <span>Abrir Hub</span>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="columnasVisibles"></tr>
+              <tr mat-row *matRowDef="let row; columns: columnasVisibles"></tr>
+            </table>
+          </div>
+        }
+      }
+    }
+  </div>
+</section>
