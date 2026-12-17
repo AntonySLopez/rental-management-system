@@ -7,5 +7,6 @@ const authController = new AuthController();
 // seguridad: se quitó el endpoint de registro
 
 router.post("/login", authController.login);
+router.post("/registrar", authController.register)
 
 export default router;

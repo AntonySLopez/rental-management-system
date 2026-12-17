@@ -24,12 +24,13 @@ app.use(express.json());
 app.use(rateLimitMiddleware);
 
 // rutas de autenticación
-// app.use("/auth", authRoutes);
+app.use("/auth", authRoutes);
 
 // middleware para verificar token
 // app.use(verificarToken);
 
-// middleware para acceso a rutas de rol de administrador
+// middleware para acceso a rutas de rol de administradordes/ 
+// inhatado hasta nueva actualización por roles
 // app.use(autorizacionAdmin, routes);
 app.use(routes);
 

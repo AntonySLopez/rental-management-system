@@ -246,3 +246,10 @@ CREATE TABLE pago_consumo (
         metodo_pago IN ('efectivo', 'transferencia', 'deposito_bancario')
     )
 );
+
+CREATE TABLE administrador (
+    id BIGINT GENERATED ALWAYS AS IDENTITY
+    nombre VARCHAR(100) NOT null,
+    email VARCHAR(255) NOT null,
+    password VARCHAR(200) NOT null
+)
