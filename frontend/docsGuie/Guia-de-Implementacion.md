@@ -61,10 +61,10 @@ Fase 4: Módulo Contratos — Núcleo Base (Casos #9 a #14)
   └─ Modelos B7 ──► ContratosService ──► Lista P5 ──► Crear P6 ──► Hub P7 (Resumen) + Modales D3, D4, D5.
        │
        ▼
-Fase 5: Módulo Contratos — Submódulos del Hub P7 (Casos #15 a #24)
-  ├─ 5.1 Garantía (Casos #15 a #17): garantia-tab + Modal D6.
-  ├─ 5.2 Cuotas de Alquiler (Casos #18 a #20): cuotas-tab + Modales D7, D8.
-  └─ 5.3 Consumos de Luz (Casos #21 a #24): consumos-tab + Modales D9, D10, D11.
+Fase 5: Features Operativos del Hub P7 — Garantía, Alquiler y Consumo (Casos #15 a #24)
+  ├─ 5.1 Feature Garantía (features/garantia/ — Casos #15 a #17): Modelos, GarantiaService, garantia-tab + D6.
+  ├─ 5.2 Feature Alquiler (features/alquiler/ — Casos #18 a #20): Modelos, AlquilerService, cuotas-tab + D7, D8.
+  └─ 5.3 Feature Consumo de Luz (features/consumo/ — Casos #21 a #24): Modelos, ConsumoService, consumos-tab + D9, D10, D11.
        │
        ▼
 Fase 6: Dashboard Ejecutivo (P8 — Caso #25)
@@ -310,34 +310,44 @@ export const CONTRATOS_ROUTES: Routes = [
 
 ---
 
-### Fase 5: Módulo Contratos — Submódulos Operativos del Hub `P7` (Casos #15 — #24)
-**Objetivo:** Implementar de forma incremental las 3 pestañas operativas dentro de `features/contratos/`, aplicando en cada subfase el ciclo: **Modelos B7 $\rightarrow$ Servicio HTTP $\rightarrow$ Componente Dumb de Pestaña (`componentes/`) $\rightarrow$ Modales Smart (`dialogos/`) $\rightarrow$ Integración en `P7`**.
+### Fase 5: Features Operativos del Hub `P7` — Garantía, Alquiler y Consumo (Casos #15 — #24)
+**Objetivo:** Implementar cada dominio operativo como un **feature independiente** (`features/garantia/`, `features/alquiler/`, `features/consumo/`) alineado con sus rutas raíz en **B 7** (`/garantia`, `/alquiler`, `/consumo`), exponiendo su componente de pestaña para ser compuesto dentro del Hub Central `P7` (`contrato-detalle`). En cada subfase se sigue el ciclo: **Modelos B7 $\rightarrow$ Servicio HTTP propio $\rightarrow$ Componente Dumb de Pestaña (`componentes/`) $\rightarrow$ Modales Smart (`dialogos/`) $\rightarrow$ Integración en `P7`**.
 
-#### 5.1 Submódulo Garantía (Casos #15 — #17)
-1. **Modelos B7:** `DetalleGarantiaDto`, `DetalleGarantiaResponse` (EP#15), `ListarMovimientosGarantiaDto`, `MovimientoGarantiaItem`, `ListarMovimientosGarantiaResponse` (EP#16), `NuevoMovimientoGarantiaDto`, `NuevoMovimientoGarantiaResponse` (EP#17).
-2. **Servicio:** agregar métodos de garantía (`obtenerGarantia`, `listarMovimientos`, `registrarMovimiento`) en `contratos.service.ts` o en un servicio dedicado `garantias.service.ts`.
+#### 5.1 Feature Garantía (`src/app/features/garantia/` — Casos #15 — #17)
+1. **Modelos B7 (`modelos/garantia.models.ts`):** `DetalleGarantiaDto`, `DetalleGarantiaResponse` (EP#15), `ListarMovimientosGarantiaDto`, `MovimientoGarantiaItem`, `ListarMovimientosGarantiaResponse` (EP#16), `NuevoMovimientoGarantiaDto`, `NuevoMovimientoGarantiaResponse` (EP#17).
+2. **Servicio (`servicios/garantia.service.ts`):** consume `API_ENDPOINTS.garantia` (`/garantia/:contrato_id...`):
+   * `obtenerPorContrato(contrato_id)` $\longrightarrow$ `GET /garantia/:contrato_id` (EP#15).
+   * `listarMovimientos(contrato_id, page, limit)` $\longrightarrow$ `GET /garantia/:contrato_id/movimientos` (EP#16).
+   * `registrarMovimiento(contrato_id, dto)` $\longrightarrow$ `POST /garantia/:contrato_id/movimientos/registrar` (EP#17).
 3. **Pestaña Dumb (`componentes/garantia-tab/`):** muestra tarjeta de balance (`monto`, `saldo`, `estado`) y tabla paginada de movimientos.
-4. **Modal Smart `D6` (`dialogos/movimiento-garantia-dialog/`):** `D6A.registrarMovimiento(contrato_id)` $\longrightarrow$ `POST /garantias/:contrato_id/movimientos/registrar` (EP#17), `D6B.cancelar()`.
-5. **Integración en `P7`:** `P7E.cargarGarantia()`, `P7F.cargarMovimientos()`, `P7G.cambiarPaginaMovimientos()`, `P7H.abrirModalMovimiento()` (al cerrar con éxito `D6`, refresca `P7E` y `P7F`).
+4. **Modal Smart `D6` (`dialogos/movimiento-garantia-dialog/`):** `D6A.registrarMovimiento(contrato_id)` $\longrightarrow$ `POST /garantia/:contrato_id/movimientos/registrar` (EP#17), `D6B.cancelar()`.
+5. **Integración en `P7` (`contrato-detalle`):** `P7E.cargarGarantia()`, `P7F.cargarMovimientos()`, `P7G.cambiarPaginaMovimientos()`, `P7H.abrirModalMovimiento()` (al cerrar con éxito `D6`, refresca `P7E` y `P7F`).
 
-#### 5.2 Submódulo Cuotas de Alquiler (Casos #18 — #20)
-1. **Modelos B7:** `ListarCuotasDto`, `CuotaItem`, `ListarCuotasResponse` (EP#18), `DetalleCuotaDto`, `PagoAlquilerResponse` (EP#19), `NuevoPagoAlquilerDto`, `NuevoPagoAlquilerResponse` (EP#20).
-2. **Servicio:** métodos para `GET /alquiler/:contrato_id/cuotas`, `GET /alquiler/:contrato_id/cuotas/:id` y `POST /alquiler/:contrato_id/cuotas/:id/pagos`.
+#### 5.2 Feature Alquiler / Cuotas (`src/app/features/alquiler/` — Casos #18 — #20)
+1. **Modelos B7 (`modelos/alquiler.models.ts`):** `ListarCuotasDto`, `CuotaItem`, `ListarCuotasResponse` (EP#18), `DetalleCuotaDto`, `PagoAlquilerResponse` (EP#19), `NuevoPagoAlquilerDto`, `NuevoPagoAlquilerResponse` (EP#20).
+2. **Servicio (`servicios/alquiler.service.ts`):** consume `API_ENDPOINTS.alquiler` (`/alquiler/:contrato_id/...`):
+   * `listarCuotas(contrato_id)` $\longrightarrow$ `GET /alquiler/:contrato_id/cuotas` (EP#18).
+   * `obtenerPagoCuota(contrato_id, cuota_id)` $\longrightarrow$ `GET /alquiler/:contrato_id/cuota/:id` (EP#19).
+   * `registrarPago(contrato_id, cuota_id, dto)` $\longrightarrow$ `POST /alquiler/:contrato_id/cuota/:id/pago` (EP#20).
 3. **Pestaña Dumb (`componentes/cuotas-tab/`):** cronograma de cuotas con acción para ver comprobante o registrar pago.
 4. **Modales Smart (`dialogos/`):**
    * `D7` (`detalle-pago-cuota-dialog/`): `D7A.cargarPago(contrato_id, cuota_id)` (EP#19), `D7B.cerrar()`.
    * `D8` (`registrar-pago-cuota-dialog/`): precargado con el monto exacto de la cuota; `D8A.registrarPago(contrato_id, cuota_id)` (EP#20), `D8B.cancelar()`.
-5. **Integración en `P7`:** `P7I.cargarCuotas()`, `P7J.verDetallePago()`, `P7K.abrirModalPagoCuota()`. *Regla reactiva:* al confirmar pago en `D8`, actualiza la cuota y re-invoca `P7A.cargarContrato(contrato_id)` para recalcular la deuda.
+5. **Integración en `P7` (`contrato-detalle`):** `P7I.cargarCuotas()`, `P7J.verDetallePago()`, `P7K.abrirModalPagoCuota()`. *Regla reactiva:* al confirmar pago en `D8`, actualiza la cuota y re-invoca `P7A.cargarContrato(contrato_id)` para recalcular la deuda.
 
-#### 5.3 Submódulo Consumos de Luz (Casos #21 — #24)
-1. **Modelos B7:** `NuevoConsumoDto`, `NuevoConsumoResponse` (EP#21), `ListarConsumosDto`, `ConsumoItem`, `ListarConsumosResponse` (EP#22), `DetalleConsumoDto`, `PagoConsumoItem`, `DetalleConsumoResponse` (EP#23), `NuevoPagoConsumoDto`, `NuevoPagoConsumoResponse` (EP#24).
-2. **Servicio:** métodos para `POST /consumo/:contrato_id/registrar`, `GET /consumo/:contrato_id/`, `GET /consumo/:contrato_id/detalle/:id` y `POST /consumo/:contrato_id/pagar/:id`.
+#### 5.3 Feature Consumo de Luz (`src/app/features/consumo/` — Casos #21 — #24)
+1. **Modelos B7 (`modelos/consumo.models.ts`):** `NuevoConsumoDto`, `NuevoConsumoResponse` (EP#21), `ListarConsumosDto`, `ConsumoItem`, `ListarConsumosResponse` (EP#22), `DetalleConsumoDto`, `PagoConsumoItem`, `DetalleConsumoResponse` (EP#23), `NuevoPagoConsumoDto`, `NuevoPagoConsumoResponse` (EP#24).
+2. **Servicio (`servicios/consumo.service.ts`):** consume `API_ENDPOINTS.consumo` (`/consumo/:contrato_id/...`):
+   * `registrar(contrato_id, dto)` $\longrightarrow$ `POST /consumo/:contrato_id/registrar` (EP#21).
+   * `listar(contrato_id)` $\longrightarrow$ `GET /consumo/:contrato_id/` (EP#22).
+   * `obtenerDetalle(contrato_id, consumo_id)` $\longrightarrow$ `GET /consumo/:contrato_id/detalle/:id` (EP#23).
+   * `pagar(contrato_id, consumo_id, dto)` $\longrightarrow$ `POST /consumo/:contrato_id/pagar/:id` (EP#24).
 3. **Pestaña Dumb (`componentes/consumos-tab/`):** tabla de lecturas y consumos con acciones de registro, detalle y pago.
 4. **Modales Smart (`dialogos/`):**
    * `D9` (`registrar-consumo-dialog/`): `D9A.registrarConsumo(contrato_id)` (EP#21), `D9B.cancelar()`.
    * `D10` (`detalle-consumo-dialog/`): `D10A.cargarDetalle(contrato_id, consumo_id)` (EP#23), `D10B.cerrar()`.
    * `D11` (`registrar-pago-consumo-dialog/`): precargado con el monto exacto del consumo; `D11A.registrarPago(contrato_id, consumo_id)` (EP#24), `D11B.cancelar()`.
-5. **Integración en `P7`:** `P7L.abrirModalRegistroConsumo()`, `P7M.cargarConsumos()`, `P7N.verDetalleConsumo()`, `P7O.abrirModalPagoConsumo()`. *Regla reactiva:* al registrar (`D9`) o pagar (`D11`), refresca `P7M` y re-invoca `P7A.cargarContrato(contrato_id)` para recalcular la deuda.
+5. **Integración en `P7` (`contrato-detalle`):** `P7L.abrirModalRegistroConsumo()`, `P7M.cargarConsumos()`, `P7N.verDetalleConsumo()`, `P7O.abrirModalPagoConsumo()`. *Regla reactiva:* al registrar (`D9`) o pagar (`D11`), refresca `P7M` y re-invoca `P7A.cargarContrato(contrato_id)` para recalcular la deuda.
 
 ---
 

@@ -59,8 +59,11 @@ export class BreadcrumbsComponent {
       }
 
       const segmento = child.snapshot.url.map((s) => s.path).join('/');
+      
       const siguienteUrl = segmento ? `${urlAcumulada}/${segmento}` : urlAcumulada;
-      const etiqueta = child.snapshot.data['breadcrumb'] as string | undefined;
+      console.log(child);
+    
+      const etiqueta = child.routeConfig?.data?.['breadcrumb'] as string | undefined;
 
       if (etiqueta && siguienteUrl) {
         resultado.push({ etiqueta, url: siguienteUrl });

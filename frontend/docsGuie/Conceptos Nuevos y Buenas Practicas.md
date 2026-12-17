@@ -17,6 +17,8 @@ Este documento registra los conceptos modernos de Angular, patrones arquitectón
 10. [Tipado en TypeScript: `Array<T>` vs `T[]` y Tipos en Línea (*Inline Types*)](#10-tipado-en-typescript-arrayt-vs-t-y-tipos-en-línea-inline-types)
 11. [Entradas y Salidas Modernas: `input()` y `output()` en lugar de decoradores clásicos](#11-entradas-y-salidas-modernas-input-y-output-en-lugar-de-decoradores-clásicos)
 12. [Proyección de Contenido (`<ng-content>`)](#12-proyección-de-contenido-ng-content)
+13. [Patrón *Layout Shell*, `<router-outlet>` Anidado y `routerLink`](#13-patrón-layout-shell-router-outlet-anidado-y-routerlink)
+14. [*Lazy Loading* de Rutas (`loadChildren` y `loadComponent`)](#14-lazy-loading-de-rutas-loadchildren-y-loadcomponent)
 
 ---
 
@@ -160,6 +162,26 @@ Este documento registra los conceptos modernos de Angular, patrones arquitectón
     ```
 * **Beneficio:** El contenedor se encarga del diseño, scroll horizontal y paginación; la página decide qué columnas pintar en la tabla sin duplicar la lógica del paginador.
 * **Dónde se aplica:** `src/app/shared/componentes/tabla-paginada/tabla-paginada.component.ts`.
+
+---
+
+### 13. Patrón *Layout Shell*, `<router-outlet>` Anidado y `routerLink`
+* **Problema que resuelve:** Repetir el menú lateral y la cabecera en cada pantalla de la aplicación obliga a duplicar código y hace que el menú parpadee o se destruya al navegar. Además, pantallas como `/login` no deben mostrar el menú interno.
+* **Solución moderna:**
+  * **Layout Shell (`MainLayoutComponent`):** Un componente contenedor que ensambla las piezas fijas (`app-sidebar`, `app-header`, `app-breadcrumbs`) y deja un `<router-outlet>` interno para las páginas hijas.
+  * **`<router-outlet>` (2 niveles):** El `<router-outlet>` raíz en `app.html` alterna entre `/login` (pantalla limpia) y `MainLayoutComponent`; el `<router-outlet>` interno de `MainLayoutComponent` cambia solo el contenido central sin recargar el marco.
+  * **`routerLink` / `routerLinkActive`:** Directivas en enlaces del `sidebar` o `breadcrumbs` para navegar por SPA (sin recargar la página) y resaltar la ruta activa automáticamente.
+* **Dónde se aplica:** `src/app/layout/main-layout/main-layout.component.ts`, `sidebar/`, `header/`, `breadcrumbs/` y `src/app/app.routes.ts`.
+
+---
+
+### 14. *Lazy Loading* de Rutas (`loadChildren` y `loadComponent`)
+* **Problema que resuelve:** Si `app.routes.ts` importa directamente todos los componentes de todos los módulos, el navegador descarga toda la aplicación en la primera carga aunque el usuario solo entre al Login o al Dashboard.
+* **Solución moderna:** Cargar módulos bajo demanda con funciones flecha e `import(...)` dinámico:
+  * `loadChildren`: carga un archivo `[feature].routes.ts` completo cuando el usuario entra al prefijo de esa feature (ej. `/inquilinos`).
+  * `loadComponent`: carga un único componente independiente bajo demanda (ej. `/login`).
+* **Beneficio:** Reduce el tamaño del bundle inicial (*Initial Bundle Size*) y acelera el arranque de la aplicación.
+* **Dónde se aplica:** `src/app/app.routes.ts`.
 
 
 

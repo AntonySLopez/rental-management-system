@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { AuthService } from '../../core/auth/auth.service';
+import { AuthState } from '../../core/auth/auth.state';
 
 /**
  * Barra superior fija del MainLayout.
@@ -32,7 +34,7 @@ import { MatIconModule } from '@angular/material/icon';
       <div class="flex items-center gap-3">
         <div class="hidden sm:flex items-center gap-1.5 text-sm text-gray-600">
           <mat-icon class="text-gray-500">account_circle</mat-icon>
-          <span>Administrador</span>
+          <span>{{ authState.currentUser() || 'Administrador' }}</span>
         </div>
 
         <button
@@ -49,14 +51,16 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class HeaderComponent {
   private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  readonly authState = inject(AuthState);
 
   readonly toggleSidebar = output<void>();
 
   /**
-   * L1A.cerrarSesion(): Cierra la sesión actual y redirige a /login.
-   * En Fase 5 limpiará el token JWT mediante AuthService.
+   * L1A.cerrarSesion(): Limpia el token JWT mediante AuthService y redirige a /login.
    */
   cerrarSesion(): void {
+    this.authService.logout();
     this.router.navigate(['/login']);
   }
 }
